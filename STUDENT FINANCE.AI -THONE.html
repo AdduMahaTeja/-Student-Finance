@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Finance Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      color: #fff;
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      padding-top: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 30px;
+      font-size: 1.2em;
+      color: #00ffd0;
+    }
+
+    .menu-btn {
+      width: 90%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+      text-align: left;
+    }
+
+    .menu-btn:hover {
+      background: linear-gradient(90deg, #00ffd0, #00b3ff);
+      color: black;
+      font-weight: bold;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 20px rgba(0,255,200,0.5);
+    }
+
+    .profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 0 8px 0;
+      background: linear-gradient(135deg, #232526 0%, #414345 100%);
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(0,255,200,0.10);
+      margin-bottom: 8px;
+    }
+    .profile img {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid #00ffd0;
+      margin-bottom: 15px;
+      object-fit: cover;
+      box-shadow: 0 2px 12px rgba(0,255,200,0.10);
+      background: #222;
+    }
+    #profileDetails, #loginForm {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      }
+      #profileDetails input,
+      #profileDetails button {
+        width: 70%;
+        margin-bottom: 6px;
+        padding: 8px 10px;
+        font-size: 0.98em;
+        border-radius: 8px;
+        box-shadow: 0 1px 6px rgba(0,255,200,0.08);
+      }
+      #profileDetails input[type="file"] {
+        padding: 4px 0;
+        font-size: 0.95em;
+        background: none;
+        border: none;
+    }
+    #loginForm input {
+      width: 70%;
+      margin-bottom: 6px;
+      padding: 8px 10px;
+      font-size: 0.98em;
+      border-radius: 8px;
+      box-shadow: 0 1px 6px rgba(0,255,200,0.08);
+    }
+    #loginForm button {
+      width: 28%;
+      min-width: 60px;
+      margin-bottom: 6px;
+      padding: 4px 0;
+      font-size: 0.88em;
+      border-radius: 8px;
+      box-shadow: 0 1px 6px rgba(0,255,200,0.08);
+      align-self: flex-end;
+    }
+    #loginForm input[type="file"] {
+      padding: 4px 0;
+      font-size: 0.95em;
+      background: none;
+      border: none;
+    }
+    #profileDisplay h2 {
+      color: #00b3ff;
+      font-size: 1.7em;
+      margin-bottom: 8px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-family: 'Montserrat', 'Poppins', Arial, sans-serif;
+      text-shadow: 0 2px 12px rgba(0,179,255,0.18);
+      background: linear-gradient(90deg, #00ffd0, #00b3ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    #profileDisplay p {
+      color: #fff;
+      font-size: 1.08em;
+      margin: 3px 0;
+      font-weight: 500;
+      font-family: 'Montserrat', 'Poppins', Arial, sans-serif;
+      text-shadow: 0 1px 8px rgba(0,255,200,0.10);
+      letter-spacing: 0.5px;
+    }
+
+    .btn {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #00ffd0, #00b3ff);
+      cursor: pointer;
+      font-weight: bold;
+      color: black;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #232526 0%, #414345 100%);
+      padding: 32px 28px 24px 28px;
+      border-radius: 20px;
+      width: 370px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,255,200,0.18);
+      border: 1.5px solid #00ffd0;
+      position: relative;
+      color: #fff;
+      animation: modalPop 0.4s;
+    }
+    @keyframes modalPop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .modal-content h2 {
+      color: #00ffd0;
+      margin-bottom: 18px;
+      font-size: 1.5em;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .modal-content input[type="number"],
+    .modal-content input[type="text"] {
+      width: 92%;
+      padding: 14px 16px;
+      margin: 10px 0 18px 0;
+      border: 2px solid #00ffd0;
+      border-radius: 14px;
+      background: rgba(0,255,208,0.08);
+      color: #00ffd0;
+      font-size: 1.08em;
+      font-family: 'Poppins', sans-serif;
+      box-shadow: 0 2px 12px rgba(0,255,200,0.10);
+      transition: border 0.3s, background 0.3s, color 0.3s;
+      outline: none;
+      letter-spacing: 0.5px;
+    }
+    .modal-content input[type="number"]::placeholder,
+    .modal-content input[type="text"]::placeholder {
+      color: #b2fff6;
+      opacity: 0.8;
+      font-size: 0.98em;
+    }
+    .modal-content input[type="number"]:focus,
+    .modal-content input[type="text"]:focus {
+      background: rgba(0,255,208,0.18);
+      color: #fff;
+      border-color: #36a2eb;
+    }
+    .modal-content select:focus,
+    .modal-content input:focus {
+      background: rgba(0,255,208,0.18);
+      color: #00ffd0;
+    }
+    .modal-content .btn {
+      margin: 10px 8px 0 8px;
+      min-width: 110px;
+      font-size: 1em;
+      box-shadow: 0 2px 8px rgba(0,255,200,0.08);
+    }
+
+    input, select {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      text-align: center;
+    }
+
+    .progress-container {
+      margin-top: 15px;
+      width: 100%;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 20px;
+      background: linear-gradient(90deg, #00ffd0, #00b3ff);
+      width: 0%;
+      text-align: center;
+      font-size: 0.9em;
+      color: black;
+      font-weight: bold;
+    }
+
+    .alert {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #ff6b6b;
+    }
+
+    canvas {
+      margin-top: 20px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 15px;
+      padding: 10px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    ul li {
+      background: rgba(255,255,255,0.1);
+      margin: 6px 0;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    /* Notification */
+    #notification {
+      position: fixed;
+      top: 30px;
+      right: 30px;
+      background: linear-gradient(90deg, #ff6384, #ffce56);
+      color: #222;
+      padding: 16px 28px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1.1em;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+      z-index: 9999;
+      display: none;
+      transition: opacity 0.4s;
+    }
+  </style>
+</head>
+<body>
+  <!-- Notification -->
+  <div id="notification"></div>
+  <!-- Introduction Page -->
+  <div id="introPage" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:linear-gradient(135deg,#141e30,#243b55);z-index:10002;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;">
+    <div style="background:rgba(0,0,0,0.5);padding:40px 32px;border-radius:18px;box-shadow:0 4px 32px rgba(0,255,200,0.10);max-width:420px;text-align:center;">
+      <div style="display:flex;justify-content:center;align-items:center;margin-bottom:18px;">
+        <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/svg/1f916.svg" alt="AI Logo" style="width:64px;height:64px;margin-right:12px;filter:drop-shadow(0 2px 8px #00ffd0);">
+        <span style="font-size:2.2em;color:#00ffd0;font-weight:700;letter-spacing:1px;font-family:'Montserrat','Poppins',sans-serif;">AI Finance Dashboard</span>
+      </div>
+      <p style="font-size:1.15em;line-height:1.6;margin-bottom:24px;">This smart dashboard helps you track your income, expenses, and financial trends. Easily manage your wallet, view transaction history, and visualize your financial health with interactive charts. Get started by logging in and exploring your personalized dashboard!</p>
+      <button class="btn" onclick="hideIntroPage()" style="font-size:1.1em;">Continue</button>
+    </div>
+  </div>
+  <!-- Hamburger Icon -->
+  <div id="hamburger" style="position:fixed;top:24px;left:24px;z-index:10001;cursor:pointer;width:40px;height:40px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:rgba(0,0,0,0.18);border-radius:12px;box-shadow:0 2px 8px rgba(0,255,200,0.10);">
+    <div style="width:28px;height:4px;background:#00ffd0;margin:3px 0;border-radius:2px;"></div>
+    <div style="width:28px;height:4px;background:#00ffd0;margin:3px 0;border-radius:2px;"></div>
+    <div style="width:28px;height:4px;background:#00ffd0;margin:3px 0;border-radius:2px;"></div>
+  </div>
+  <!-- Sidebar (hidden by default) -->
+  <div class="sidebar" id="sidebarMenu" style="display:none;">
+    <div style="display:flex;align-items:center;justify-content:center;margin-bottom:18px;">
+      <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/svg/1f916.svg" alt="AI Logo" style="width:38px;height:38px;margin-right:10px;filter:drop-shadow(0 2px 8px #00ffd0);">
+      <span style="font-size:1.3em;color:#00ffd0;font-weight:700;letter-spacing:1px;font-family:'Montserrat','Poppins',sans-serif;">Dashboard</span>
+    </div>
+  <button class="menu-btn" onclick="showSection('profile');toggleSidebar();">👤 Profile</button>
+  <button class="menu-btn" onclick="showSection('transactions');toggleSidebar();">📜 Transactions</button>
+  <button class="menu-btn" onclick="showSection('wallet');toggleSidebar();">💳 Wallet</button>
+  <button class="menu-btn" onclick="openFAQModal();toggleSidebar();">❓ FAQ</button>
+  <!-- FAQ Modal -->
+  <div id="faqModal" class="modal">
+    <div class="modal-content" style="max-width:420px;text-align:left;">
+      <h2 style="color:#00ffd0;margin-bottom:18px;">Frequently Asked Questions</h2>
+      <ul style="color:#fff;font-size:1.08em;line-height:1.7;">
+        <li><strong>How do I add income or expense?</strong><br>Click the "Add Amount" button in the Wallet section and fill out the form.</li>
+        <li><strong>How do I change my profile details?</strong><br>Go to Profile and click "Edit" to update your information.</li>
+        <li><strong>How do I view my transaction history?</strong><br>Open the Transactions section from the dashboard menu.</li>
+        <li><strong>How do I log out?</strong><br>Click the "Logout" button in your profile section.</li>
+        <li><strong>Is my data secure?</strong><br>Your data is stored locally in your browser for privacy. Passwords require strong security.</li>
+      </ul>
+      <button class="btn" onclick="closeFAQModal()" style="margin-top:18px;">Close</button>
+    </div>
+  </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <!-- Profile Section -->
+    <div id="profile" class="card">
+      <div class="profile">
+        <div id="loginForm" style="display:none;">
+          <img id="profileImg" src="https://i.pravatar.cc/150" alt="User" style="object-fit:cover;width:100px;height:100px;border-radius:50%;border:3px solid #00ffd0;margin-bottom:15px;">
+          <input type="file" id="profileImgInput" accept="image/*" style="width:90%;margin-bottom:8px;">
+          <input type="text" id="userName" placeholder="Enter your name" style="width:90%;margin-bottom:8px;">
+          <input type="email" id="userEmail" placeholder="Enter your email" style="width:90%;margin-bottom:8px;">
+          <input type="tel" id="userPhone" placeholder="Enter your phone" style="width:90%;margin-bottom:8px;">
+          <input type="password" id="userPassword" placeholder="Enter a strong password" style="width:90%;margin-bottom:8px;">
+          <button class="btn" onclick="loginUser()">Login</button>
+        </div>
+        <div id="profileDisplay" style="display:none;">
+          <img id="profileImgDisplay" src="https://i.pravatar.cc/150" alt="User" style="object-fit:cover;width:100px;height:100px;border-radius:50%;border:3px solid #00ffd0;margin-bottom:15px;">
+          <h2 id="displayName"></h2>
+          <p id="displayEmail"></p>
+          <p id="displayPhone"></p>
+          <button class="btn" onclick="editProfile()">Edit</button>
+          <button class="btn" onclick="logoutProfile()" style="background:linear-gradient(90deg,#ff6384,#ffce56);color:#222;margin-left:8px;">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transactions Section -->
+    <div id="transactions" class="card" style="display:none;">
+      <h2>📜 Transaction History</h2>
+      <div id="incomeExpenseDiff" style="margin-bottom:16px;font-weight:bold;font-size:1.08em;color:#00ffd0;"></div>
+      <ul id="history"></ul>
+    </div>
+
+    <!-- Wallet Section -->
+    <div id="wallet" class="card" style="display:none;">
+      <h2>💳 Wallet</h2>
+      <p id="balanceDisplay">Current Balance: $0.00</p>
+      <div class="progress-container">
+        <div class="progress-bar" id="goalBar">0%</div>
+      </div>
+      <p id="alerts"></p>
+      <button class="btn" onclick="openAmountModal()">➕ Add Amount</button>
+
+      <!-- Charts -->
+  <canvas id="expenseChart" width="180" height="120"></canvas>
+  <canvas id="balanceChart" width="180" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- Amount Modal -->
+  <div id="amountModal" class="modal">
+    <div class="modal-content">
+      <h2>Add Amount</h2>
+      <select id="type">
+        <option value="Income">Income</option>
+        <option value="Expense">Expense</option>
+      </select>
+      <input type="number" id="amount" placeholder="Enter amount">
+      <input type="text" id="desc" placeholder="Description (pizza, bus, movie)">
+      <br>
+      <button class="btn" onclick="addTransaction()">Save</button>
+      <button class="btn" onclick="closeAmountModal()">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    // FAQ modal functions
+    function openFAQModal() {
+      document.getElementById('faqModal').style.display = 'flex';
+    }
+    function closeFAQModal() {
+      document.getElementById('faqModal').style.display = 'none';
+    }
+    // Hide intro page and show main content
+    function hideIntroPage() {
+  document.getElementById('introPage').style.display = 'none';
+  // Show only login form, hide everything else
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('profileDisplay').style.display = 'none';
+  document.getElementById('profile').style.display = 'block';
+  document.getElementById('transactions').style.display = 'none';
+  document.getElementById('wallet').style.display = 'none';
+  document.getElementById('sidebarMenu').style.display = 'none';
+  document.getElementById('hamburger').style.display = 'none';
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('introPage').style.display = 'flex';
+    });
+    // Hamburger menu toggle
+    document.addEventListener('DOMContentLoaded', function() {
+      const hamburger = document.getElementById('hamburger');
+      const sidebar = document.getElementById('sidebarMenu');
+      hamburger.addEventListener('click', function() {
+        sidebar.style.display = sidebar.style.display === 'none' ? 'flex' : 'none';
+      });
+    });
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebarMenu');
+      sidebar.style.display = 'none';
+    }
+    // Profile save and edit functions
+    function loginUser() {
+      const name = document.getElementById('userName').value.trim();
+      const email = document.getElementById('userEmail').value.trim();
+      const phone = document.getElementById('userPhone').value.trim();
+      const password = document.getElementById('userPassword').value;
+      // Validate all fields
+      if (!name || !email || !phone || !password) {
+        showNotification('Please fill in all details.');
+        return;
+      }
+      // Validate email format
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(email)) {
+        showNotification('Please enter a valid email address.');
+        return;
+      }
+      // Validate phone number: exactly 10 digits
+      if (!/^\d{10}$/.test(phone)) {
+        showNotification('Phone number must be exactly 10 digits.');
+        return;
+      }
+      // Validate strong password
+      const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
+      if (!passwordPattern.test(password)) {
+        showNotification('Password must be at least 8 characters, include uppercase, lowercase, number, and special character.');
+        return;
+      }
+      // Save to localStorage
+      localStorage.setItem('profileName', name);
+      localStorage.setItem('profileEmail', email);
+      localStorage.setItem('profilePhone', phone);
+      localStorage.setItem('profilePassword', password);
+      // Handle profile image
+      const imgInput = document.getElementById('profileImgInput');
+      // After login, show sidebar and dashboard options
+      document.getElementById('sidebarMenu').style.display = 'flex';
+      document.getElementById('hamburger').style.display = 'flex';
+      if (imgInput.files && imgInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          localStorage.setItem('profileImg', e.target.result);
+          showProfileDisplay();
+          showSection('wallet');
+        };
+        reader.readAsDataURL(imgInput.files[0]);
+      } else {
+        showProfileDisplay();
+        showSection('wallet');
+      }
+    }
+    function showProfileDisplay() {
+      const name = localStorage.getItem('profileName') || '';
+      const email = localStorage.getItem('profileEmail') || '';
+      const phone = localStorage.getItem('profilePhone') || '';
+      const imgSrc = localStorage.getItem('profileImg') || 'https://i.pravatar.cc/150';
+      document.getElementById('displayName').innerText = name || 'No Name';
+      document.getElementById('displayEmail').innerText = email ? `📧 ${email}` : '';
+      document.getElementById('displayPhone').innerText = phone ? `📱 ${phone}` : '';
+      document.getElementById('profileImgDisplay').src = imgSrc;
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('profileDisplay').style.display = 'block';
+    }
+    function editProfile() {
+      // Restore values to input fields
+      document.getElementById('userName').value = localStorage.getItem('profileName') || '';
+      document.getElementById('userEmail').value = localStorage.getItem('profileEmail') || '';
+      document.getElementById('userPhone').value = localStorage.getItem('profilePhone') || '';
+      document.getElementById('profileImg').src = localStorage.getItem('profileImg') || 'https://i.pravatar.cc/150';
+      document.getElementById('loginForm').style.display = 'block';
+      document.getElementById('profileDisplay').style.display = 'none';
+    }
+    function logoutProfile() {
+      localStorage.removeItem('profileName');
+      localStorage.removeItem('profileEmail');
+      localStorage.removeItem('profilePhone');
+      localStorage.removeItem('profileImg');
+      document.getElementById('userName').value = '';
+      document.getElementById('userEmail').value = '';
+      document.getElementById('userPhone').value = '';
+      document.getElementById('profileImg').src = 'https://i.pravatar.cc/150';
+      document.getElementById('loginForm').style.display = 'block';
+      document.getElementById('profileDisplay').style.display = 'none';
+    }
+    // On page load, show profile if details exist
+    document.addEventListener('DOMContentLoaded', function() {
+      // Always require login after intro
+      document.getElementById('loginForm').style.display = 'block';
+      document.getElementById('profileDisplay').style.display = 'none';
+      document.getElementById('profile').style.display = 'block';
+      document.getElementById('transactions').style.display = 'none';
+      document.getElementById('wallet').style.display = 'none';
+      document.getElementById('sidebarMenu').style.display = 'none';
+      document.getElementById('hamburger').style.display = 'none';
+      // Set initial image in edit mode
+      document.getElementById('profileImg').src = localStorage.getItem('profileImg') || 'https://i.pravatar.cc/150';
+      // Preview image on file select
+      const imgInput = document.getElementById('profileImgInput');
+      imgInput.addEventListener('change', function(e) {
+        if (imgInput.files && imgInput.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            document.getElementById('profileImg').src = ev.target.result;
+          };
+          reader.readAsDataURL(imgInput.files[0]);
+        }
+      });
+    });
+    // Enable Enter key to submit transaction
+    document.addEventListener('DOMContentLoaded', function() {
+      const modal = document.getElementById('amountModal');
+      const amountInput = document.getElementById('amount');
+      const descInput = document.getElementById('desc');
+      [amountInput, descInput].forEach(input => {
+        input.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            addTransaction();
+          }
+        });
+      });
+    });
+    let balance = 0;
+    let transactions = [];
+    let savingsGoal = 1000;
+    let totalExpenses = 0;
+    let balanceHistory = [];
+
+    // Chart Data
+    const expenseData = {
+      labels: ["🍔 Food", "🚖 Transport", "🎬 Entertainment", "🛍️ Shopping", "📌 Other"],
+      datasets: [{
+        data: [0, 0, 0, 0, 0],
+        backgroundColor: ["#ff6384", "#36a2eb", "#ffce56", "#4bc0c0", "#9966ff"]
+      }]
+    };
+
+    const expenseChart = new Chart(document.getElementById("expenseChart"), {
+      type: "pie",
+      data: expenseData
+    });
+
+    const balanceChart = new Chart(document.getElementById("balanceChart"), {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [{
+          label: "Balance Trend",
+          data: [],
+          borderColor: "#00ffd0",
+          backgroundColor: "rgba(0,255,208,0.2)",
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: {
+        plugins: {
+          tooltip: {
+            enabled: true,
+            callbacks: {
+              label: function(context) {
+                return `Balance: $${context.parsed.y}`;
+              }
+            }
+          },
+          legend: {
+            display: true,
+            labels: {
+              color: '#fff'
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: {
+              display: true,
+              text: 'Transaction',
+              color: '#fff',
+              font: { weight: 'bold' }
+            },
+            ticks: { color: '#fff' }
+          },
+          y: {
+            title: {
+              display: true,
+              text: 'Balance ($)',
+              color: '#fff',
+              font: { weight: 'bold' }
+            },
+            ticks: { color: '#fff' }
+          }
+        }
+      }
+    });
+
+    function showSection(section) {
+      document.getElementById("profile").style.display = "none";
+      document.getElementById("transactions").style.display = "none";
+      document.getElementById("wallet").style.display = "none";
+      document.getElementById(section).style.display = "block";
+    }
+
+    function openAmountModal() {
+      document.getElementById("amountModal").style.display = "flex";
+    }
+
+    function closeAmountModal() {
+      document.getElementById("amountModal").style.display = "none";
+    }
+
+    function categorizeExpense(desc) {
+      desc = desc.toLowerCase();
+      if (desc.includes("pizza") || desc.includes("burger") || desc.includes("food")) return "🍔 Food";
+      if (desc.includes("bus") || desc.includes("uber") || desc.includes("fuel")) return "🚖 Transport";
+      if (desc.includes("movie") || desc.includes("game")) return "🎬 Entertainment";
+      if (desc.includes("shop") || desc.includes("clothes")) return "🛍️ Shopping";
+      return "📌 Other";
+    }
+
+    function updateBalance() {
+      document.getElementById("balanceDisplay").innerText = `Current Balance: $${balance.toFixed(2)}`;
+    }
+
+    function updateGoal() {
+      let progress = Math.min((balance / savingsGoal) * 100, 100);
+      let bar = document.getElementById("goalBar");
+      bar.style.width = progress + "%";
+      bar.innerText = Math.floor(progress) + "%";
+    }
+
+    function predictiveAnalysis() {
+      let monthlyProjection = balance - (totalExpenses * 4);
+      let alertBox = document.getElementById("alerts");
+      if (monthlyProjection < savingsGoal * 0.2) {
+        alertBox.innerHTML = "🚨 Prediction: Your month-end balance may drop too low!";
+      } else {
+        alertBox.innerHTML = "✅ Prediction: You are on track with your budget.";
+      }
+    }
+
+    function updateHistory() {
+      let list = document.getElementById("history");
+      list.innerHTML = "";
+      let totalIncome = 0, totalExpense = 0;
+      transactions.forEach(txn => {
+        if (txn.type === "Income") totalIncome += txn.amount;
+        if (txn.type === "Expense") totalExpense += txn.amount;
+        let li = document.createElement("li");
+        li.innerText = `${txn.type}: $${txn.amount} (${txn.category}) - ${txn.desc}`;
+        list.appendChild(li);
+      });
+      let diff = totalIncome - totalExpense;
+      let diffText = `Total Income: $${totalIncome.toFixed(2)} | Total Expense: $${totalExpense.toFixed(2)} | Difference: $${diff.toFixed(2)}`;
+      document.getElementById("incomeExpenseDiff").innerText = diffText;
+    }
+
+    function updateCharts() {
+      // Reset category totals
+      let categoryTotals = { "🍔 Food": 0, "🚖 Transport": 0, "🎬 Entertainment": 0, "🛍️ Shopping": 0, "📌 Other": 0 };
+
+      transactions.forEach(txn => {
+        if (txn.type === "Expense") {
+          categoryTotals[txn.category] += txn.amount;
+        }
+      });
+
+      expenseChart.data.datasets[0].data = Object.values(categoryTotals);
+      expenseChart.update();
+
+      balanceHistory.push(balance);
+      balanceChart.data.labels.push(`Txn ${transactions.length}`);
+      balanceChart.data.datasets[0].data = balanceHistory;
+      balanceChart.update();
+    }
+
+    function showNotification(message) {
+      const notification = document.getElementById("notification");
+      notification.innerText = message;
+      notification.style.display = "block";
+      notification.style.opacity = "1";
+      setTimeout(() => {
+        notification.style.opacity = "0";
+        setTimeout(() => {
+          notification.style.display = "none";
+        }, 400);
+      }, 2200);
+    }
+
+    function addTransaction() {
+      let type = document.getElementById("type").value;
+      let amount = parseFloat(document.getElementById("amount").value);
+      let desc = document.getElementById("desc").value || "Transaction";
+
+      if (!isNaN(amount) && amount > 0) {
+        let category = type === "Expense" ? categorizeExpense(desc) : "💵 Income";
+
+        if (type === "Income") {
+          balance += amount;
+        } else {
+          if (amount > balance) {
+            alert("⚠️ Not enough balance!");
+            return;
+          }
+          balance -= amount;
+          totalExpenses += amount;
+          showNotification(`Expense added: $${amount} for ${desc}`);
+        }
+
+        transactions.push({ type, amount, category, desc });
+        updateBalance();
+        updateGoal();
+        updateHistory();
+        predictiveAnalysis();
+        updateCharts();
+
+        closeAmountModal();
+        document.getElementById("amount").value = "";
+        document.getElementById("desc").value = "";
+      } else {
+        alert("Enter a valid amount");
+      }
+    }
+  </script>
+</body>
+</html>
